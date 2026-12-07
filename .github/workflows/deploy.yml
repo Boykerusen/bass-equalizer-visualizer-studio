@@ -1,0 +1,54 @@
+
+name: Deploy Bass Equalizer Visualizer Studio
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Extract application ZIP
+        run: |
+          ZIP_FILE="BASS-EQUALIZER-VISUALIZER-STUDIO-v1.0.0.zip"
+
+          if [ ! -f "$ZIP_FILE" ]; then
+            echo "ERROR: ZIP aplikasi tidak ditemukan!"
+            exit 1
+          fi
+
+          mkdir -p extracted
+
+          unzip -o "$ZIP_FILE" -d extracted
+
+          INDEX_FILE=$(find extracted -type f -name index.html | head -n 1)
+
+          if [ -z "$INDEX_FILE" ]; then
+            echo "ERROR: index.html tidak ditemukan dalam ZIP!"
+            exit 1
+          fi
+
+          APP_DIR=$(dirname "$INDEX_FILE")
+
+          mkdir -p public
+          cp -a "$APP_DIR"/. public/
+
+          echo "Aplikasi berhasil diekstrak."
+          ls -la public
+
+      - name: Deploy to Cloudflare Pages
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy public --project-name=bass-equalizer-visualizer-studio
