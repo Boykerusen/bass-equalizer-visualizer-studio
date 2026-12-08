@@ -1,5 +1,4 @@
-
-name: Deploy Bass Equalizer Visualizer Studio
+name: Deploy Bass Studio BoyKrsn
 
 on:
   workflow_dispatch:
@@ -20,7 +19,7 @@ jobs:
 
       - name: Extract application ZIP
         run: |
-          ZIP_FILE="BASS-EQUALIZER-VISUALIZER-STUDIO-v1.0.0.zip"
+          ZIP_FILE="BASS-STUDIO-BOYKRSN-v1.1.0.zip"
 
           if [ ! -f "$ZIP_FILE" ]; then
             echo "ERROR: ZIP aplikasi tidak ditemukan!"
@@ -28,7 +27,6 @@ jobs:
           fi
 
           mkdir -p extracted
-
           unzip -o "$ZIP_FILE" -d extracted
 
           INDEX_FILE=$(find extracted -type f -name index.html | head -n 1)
