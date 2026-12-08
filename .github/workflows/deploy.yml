@@ -20,26 +20,24 @@ jobs:
 
       - name: Extract application ZIP
         run: |
-          ZIP_FILE="BASS-STUDIO-BOYKRSN-v1.4.2.zip"
+          ZIP_FILE="BASS-STUDIO-BOYKRSN-v1.5.0.zip"
 
           if [ ! -f "$ZIP_FILE" ]; then
-            echo "ERROR: ZIP aplikasi tidak ditemukan: $ZIP_FILE"
+            echo "ERROR: ZIP aplikasi tidak ditemukan!"
             exit 1
           fi
 
           mkdir -p extracted public
-
           unzip -o "$ZIP_FILE" -d extracted
 
           INDEX_FILE=$(find extracted -type f -name index.html | head -n 1)
 
           if [ -z "$INDEX_FILE" ]; then
-            echo "ERROR: index.html tidak ditemukan dalam ZIP!"
+            echo "ERROR: index.html tidak ditemukan!"
             exit 1
           fi
 
           APP_DIR=$(dirname "$INDEX_FILE")
-
           cp -a "$APP_DIR"/. public/
 
           echo "Aplikasi berhasil diekstrak."
@@ -49,12 +47,12 @@ jobs:
         run: |
           for FILE in index.html app.js style.css; do
             if [ ! -f "public/$FILE" ]; then
-              echo "ERROR: File $FILE tidak ditemukan!"
+              echo "ERROR: $FILE tidak ditemukan!"
               exit 1
             fi
           done
 
-          echo "Semua file aplikasi tersedia."
+          echo "Validasi berhasil."
 
       - name: Deploy to Cloudflare Pages
         uses: cloudflare/wrangler-action@v3
