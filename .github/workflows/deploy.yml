@@ -1,3 +1,4 @@
+
 name: Deploy Bass Studio BoyKrsn
 
 on:
@@ -19,14 +20,15 @@ jobs:
 
       - name: Extract application ZIP
         run: |
-          ZIP_FILE="BASS-STUDIO-BOYKRSN-v1.3.4.zip"
+          ZIP_FILE="BASS-STUDIO-BOYKRSN-v1.4.2.zip"
 
           if [ ! -f "$ZIP_FILE" ]; then
-            echo "ERROR: ZIP aplikasi tidak ditemukan!"
+            echo "ERROR: ZIP aplikasi tidak ditemukan: $ZIP_FILE"
             exit 1
           fi
 
-          mkdir -p extracted
+          mkdir -p extracted public
+
           unzip -o "$ZIP_FILE" -d extracted
 
           INDEX_FILE=$(find extracted -type f -name index.html | head -n 1)
@@ -38,11 +40,21 @@ jobs:
 
           APP_DIR=$(dirname "$INDEX_FILE")
 
-          mkdir -p public
           cp -a "$APP_DIR"/. public/
 
           echo "Aplikasi berhasil diekstrak."
           ls -la public
+
+      - name: Validate application files
+        run: |
+          for FILE in index.html app.js style.css; do
+            if [ ! -f "public/$FILE" ]; then
+              echo "ERROR: File $FILE tidak ditemukan!"
+              exit 1
+            fi
+          done
+
+          echo "Semua file aplikasi tersedia."
 
       - name: Deploy to Cloudflare Pages
         uses: cloudflare/wrangler-action@v3
