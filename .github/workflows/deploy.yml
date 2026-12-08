@@ -19,7 +19,7 @@ jobs:
 
       - name: Extract application ZIP
         run: |
-          ZIP_FILE="BASS-STUDIO-BOYKRSN-v1.3.2.zip"
+          ZIP_FILE="BASS-STUDIO-BOYKRSN-v1.3.3.zip"
 
           if [ ! -f "$ZIP_FILE" ]; then
             echo "ERROR: ZIP aplikasi tidak ditemukan!"
