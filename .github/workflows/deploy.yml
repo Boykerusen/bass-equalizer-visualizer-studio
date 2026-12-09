@@ -1,4 +1,4 @@
-name: Deploy Bass Studio BoyKrsn v1.8.1
+name: Deploy Bass Studio BoyKrsn v1.8.2
 
 on:
   push:
@@ -15,17 +15,40 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
       - name: Prepare website files
         shell: bash
         run: |
           set -euo pipefail
-          ZIP_FILE="BASS-STUDIO-BOYKRSN-v1.8.1.zip"
+          ZIP_FILE="BASS-STUDIO-BOYKRSN-v1.8.2.zip"
           test -f "$ZIP_FILE" || { echo "ZIP tidak ditemukan: $ZIP_FILE"; exit 1; }
           mkdir -p public
           unzip -oq "$ZIP_FILE" -d public
           test -f public/index.html
           test -f public/style.css
           test -f public/app.js
+          test -f public/runtime-fix/patch_contentvec.py
+
+      - name: Build patched RVC inference worker
+        shell: bash
+        run: |
+          set -euo pipefail
+          git init /tmp/rvc-web-runtime
+          git -C /tmp/rvc-web-runtime remote add origin https://github.com/moyue23/rvc-web-runtime.git
+          git -C /tmp/rvc-web-runtime fetch --depth 1 origin bed1e46d1a4e0ba8a47dd13975a467e5e8c88d62
+          git -C /tmp/rvc-web-runtime checkout --detach FETCH_HEAD
+          python3 public/runtime-fix/patch_contentvec.py /tmp/rvc-web-runtime
+          cd /tmp/rvc-web-runtime
+          npm ci
+          npm run build --workspace=packages/engine
+          test -s packages/engine/dist/inference.worker.js
+          mkdir -p "$GITHUB_WORKSPACE/public/rvc"
+          cp packages/engine/dist/inference.worker.js "$GITHUB_WORKSPACE/public/rvc/inference.worker.js"
+          rm -rf "$GITHUB_WORKSPACE/public/runtime-fix"
 
       - name: Deploy to Cloudflare Pages
         uses: cloudflare/wrangler-action@v3
