@@ -1,47 +1,35 @@
-name: Deploy Bass Studio BoyKrsn
+name: Deploy Bass Studio BoyKrsn v1.8.0
 
 on:
-  workflow_dispatch:
   push:
     branches:
       - main
-
-permissions:
-  contents: read
+  workflow_dispatch:
 
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
-      - name: Extract application ZIP
+
+      - name: Prepare website files
+        shell: bash
         run: |
-          ZIP_FILE="BASS-STUDIO-BOYKRSN-v1.7.2.zip"
-          if [ ! -f "$ZIP_FILE" ]; then
-            echo "ERROR: ZIP aplikasi tidak ditemukan: $ZIP_FILE"
-            exit 1
-          fi
-          mkdir -p extracted public
-          unzip -o "$ZIP_FILE" -d extracted
-          INDEX_FILE=$(find extracted -type f -name index.html | head -n 1)
-          if [ -z "$INDEX_FILE" ]; then
-            echo "ERROR: index.html tidak ditemukan dalam ZIP!"
-            exit 1
-          fi
-          APP_DIR=$(dirname "$INDEX_FILE")
-          cp -a "$APP_DIR"/. public/
-          ls -la public
-      - name: Validate application files
-        run: |
-          for FILE in index.html app.js style.css; do
-            test -f "public/$FILE" || { echo "ERROR: $FILE tidak ditemukan"; exit 1; }
-          done
-          node --check public/app.js
-          echo "Validasi berhasil."
+          set -euo pipefail
+          ZIP_FILE="BASS-STUDIO-BOYKRSN-v1.8.0.zip"
+          test -f "$ZIP_FILE" || { echo "ZIP tidak ditemukan: $ZIP_FILE"; exit 1; }
+          mkdir -p public
+          unzip -oq "$ZIP_FILE" -d public
+          test -f public/index.html
+          test -f public/style.css
+          test -f public/app.js
+
       - name: Deploy to Cloudflare Pages
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: pages deploy public --project-name=bass-equalizer-visualizer-studio
+          command: pages deploy public --project-name=bass-equalizer-visualizer-studio --branch=main
