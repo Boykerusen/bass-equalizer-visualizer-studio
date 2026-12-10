@@ -1,4 +1,4 @@
-name: Deploy Bass Studio BoyKrsn v1.8.6
+name: Deploy Bass Studio BoyKrsn v1.8.7
 
 on:
   push:
@@ -24,7 +24,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          ZIP_FILE="BASS-STUDIO-BOYKRSN-v1.8.6.zip"
+          ZIP_FILE="BASS-STUDIO-BOYKRSN-v1.8.7.zip"
           test -f "$ZIP_FILE" || { echo "ZIP tidak ditemukan: $ZIP_FILE"; exit 1; }
           mkdir -p public
           unzip -oq "$ZIP_FILE" -d public
@@ -34,6 +34,8 @@ jobs:
           test -f public/runtime-fix/patch_contentvec.py
           test -f public/runtime-fix/patch_rmvpe.py
           test -f public/runtime-fix/patch_synthesis.py
+          test -f public/runtime-fix/patch_runtime_perf.py
+          test -f public/_headers
 
       - name: Build patched RVC inference worker
         shell: bash
@@ -46,10 +48,13 @@ jobs:
           python3 public/runtime-fix/patch_contentvec.py /tmp/rvc-web-runtime
           python3 public/runtime-fix/patch_rmvpe.py /tmp/rvc-web-runtime
           python3 public/runtime-fix/patch_synthesis.py /tmp/rvc-web-runtime
+          python3 public/runtime-fix/patch_runtime_perf.py /tmp/rvc-web-runtime
           cd /tmp/rvc-web-runtime
           npm ci
           npm run build --workspace=packages/engine
           test -s packages/engine/dist/inference.worker.js
+          grep -q 'wasmNumThreads' packages/engine/dist/inference.worker.js
+          grep -q 'chunkTiming' packages/engine/dist/inference.worker.js
           mkdir -p "$GITHUB_WORKSPACE/public/rvc"
           cp packages/engine/dist/inference.worker.js "$GITHUB_WORKSPACE/public/rvc/inference.worker.js"
           rm -rf "$GITHUB_WORKSPACE/public/runtime-fix"
