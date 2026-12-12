@@ -1,11 +1,8 @@
-name: Deploy Bass Studio BoyKrsn v1.9.2 Private Login
-
+name: Deploy Bass Studio BoyKrsn v1.9.2 Private Login API Fix
 on:
   push:
-    branches:
-      - main
+    branches: [main]
   workflow_dispatch:
-
 jobs:
   deploy:
     runs-on: ubuntu-latest
@@ -14,17 +11,15 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
-
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
-
       - name: Prepare website and Pages Functions
         shell: bash
         run: |
           set -euo pipefail
-          ZIP_FILE="BASS-STUDIO-BOYKRSN-v1.9.2-PRIVATE-LOGIN.zip"
+          ZIP_FILE="BASS-STUDIO-BOYKRSN-v1.9.2-PRIVATE-LOGIN-API-FIX.zip"
           test -f "$ZIP_FILE" || { echo "ZIP tidak ditemukan: $ZIP_FILE"; exit 1; }
           rm -rf app-src public functions
           mkdir -p app-src public
@@ -32,13 +27,18 @@ jobs:
           for FILE in index.html style.css app.js _headers _routes.json schema.sql; do
             test -f "app-src/$FILE" || { echo "File wajib tidak ditemukan: $FILE"; exit 1; }
           done
+          test -f app-src/functions/_middleware.js
+          test -f app-src/functions/__auth/setup.js
+          test -f app-src/functions/__auth/login.js
+          test -f app-src/functions/__auth/status.js
+          test -f app-src/functions/__auth/logout.js
           cp app-src/index.html app-src/style.css app-src/app.js app-src/_headers app-src/_routes.json public/
           cp -a app-src/functions ./functions
           node --check public/app.js
           node --check functions/_middleware.js
-          test -f functions/_middleware.js
-          echo "Validasi aplikasi dan middleware berhasil."
-
+          node --check functions/_auth.js
+          for f in functions/__auth/*.js; do node --check "$f"; done
+          echo "Validasi aset dan semua endpoint autentikasi berhasil."
       - name: Deploy to Cloudflare Pages
         uses: cloudflare/wrangler-action@v3
         with:
