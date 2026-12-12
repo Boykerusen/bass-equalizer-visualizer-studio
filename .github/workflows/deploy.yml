@@ -1,4 +1,4 @@
-name: Deploy Bass Studio BoyKrsn v1.9.2 FIX3
+name: Deploy Bass Studio BoyKrsn v1.9.2 FIX4 PBKDF2
 
 on:
   push:
@@ -16,7 +16,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          ZIP_FILE="BASS-STUDIO-BOYKRSN-v1.9.2-PRIVATE-LOGIN-FIX3.zip"
+          ZIP_FILE="BASS-STUDIO-BOYKRSN-v1.9.2-PRIVATE-LOGIN-FIX4-PBKDF2.zip"
           test -f "$ZIP_FILE"
           rm -rf app-src public functions
           mkdir -p app-src public
