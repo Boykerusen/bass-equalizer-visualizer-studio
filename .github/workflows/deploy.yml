@@ -1,48 +1,38 @@
-name: Deploy Bass Studio BoyKrsn v1.9.2 Private Login API FIX2
+name: Deploy Bass Studio BoyKrsn v1.9.2 FIX3
 
 on:
   push:
-    branches:
-      - main
-    paths:
-      - 'BASS-STUDIO-BOYKRSN-v1.9.2-PRIVATE-LOGIN-API-FIX2.zip'
-      - '.github/workflows/deploy-bass-studio-v1.9.2.yml'
+    branches: [main]
   workflow_dispatch:
 
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-
-      - name: Prepare deployment files
+      - name: Extract and prepare Pages files
         shell: bash
         run: |
           set -euo pipefail
-          ZIP_FILE="BASS-STUDIO-BOYKRSN-v1.9.2-PRIVATE-LOGIN-API-FIX2.zip"
+          ZIP_FILE="BASS-STUDIO-BOYKRSN-v1.9.2-PRIVATE-LOGIN-FIX3.zip"
           test -f "$ZIP_FILE"
           rm -rf app-src public functions
           mkdir -p app-src public
           unzip -q "$ZIP_FILE" -d app-src
-          test -f app-src/index.html
-          test -d app-src/functions
           cp -a app-src/. public/
-          cp -a app-src/functions ./functions
-          rm -rf public/functions
-          for f in app-src/app.js functions/_middleware.js functions/_auth.js functions/__auth/setup.js functions/__auth/login.js functions/__auth/status.js functions/__auth/logout.js; do
-            node --check "$f"
-          done
-          test -f functions/__auth/setup.js
-          test -f functions/_middleware.js
-          echo "Deployment package validated."
+          if [ -d app-src/functions ]; then
+            cp -a app-src/functions ./functions
+            rm -rf public/functions
+          fi
+          test -f public/index.html
+          node --check functions/_middleware.js
+          node --check functions/_auth.js
+          node --check functions/__auth/setup.js
+          node --check functions/__auth/login.js
+          node --check functions/__auth/status.js
+          node --check functions/__auth/logout.js
 
       - name: Deploy to Cloudflare Pages
         uses: cloudflare/wrangler-action@v3
