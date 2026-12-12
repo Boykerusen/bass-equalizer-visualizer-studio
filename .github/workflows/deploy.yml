@@ -1,4 +1,4 @@
-name: Deploy Bass Studio BoyKrsn v1.9.2 FIX4 PBKDF2
+name: Deploy Bass Studio BoyKrsn v1.9.3 Audio Engine
 
 on:
   push:
@@ -12,11 +12,11 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Extract and prepare Pages files
+      - name: Extract and validate Pages files
         shell: bash
         run: |
           set -euo pipefail
-          ZIP_FILE="BASS-STUDIO-BOYKRSN-v1.9.2-PRIVATE-LOGIN-FIX4-PBKDF2.zip"
+          ZIP_FILE="BASS-STUDIO-BOYKRSN-v1.9.3-AUDIO-ENGINE.zip"
           test -f "$ZIP_FILE"
           rm -rf app-src public functions
           mkdir -p app-src public
@@ -27,6 +27,7 @@ jobs:
             rm -rf public/functions
           fi
           test -f public/index.html
+          node --check public/app.js
           node --check functions/_middleware.js
           node --check functions/_auth.js
           node --check functions/__auth/setup.js
