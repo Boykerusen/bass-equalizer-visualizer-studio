@@ -1,4 +1,4 @@
-name: Deploy Bass Studio BoyKrsn v1.9.5 DSP FIX
+name: Deploy Bass Studio BoyKrsn v1.9.6 DSP FIX
 
 on:
   push:
@@ -16,7 +16,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          ZIP_FILE="BASS-STUDIO-BOYKRSN-v1.9.5-DSP-FIX.zip"
+          ZIP_FILE="BASS-STUDIO-BOYKRSN-v1.9.6-SMART-BASS-ANALYZER.zip"
           test -f "$ZIP_FILE"
           rm -rf app-src public functions
           mkdir -p app-src public
